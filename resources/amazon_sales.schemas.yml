@@ -1,0 +1,40 @@
+resources:
+  schemas:
+    raw:
+      catalog_name: ${var.catalog}
+      name: raw
+      comment: Amazon SP-API data as received, load control and rejected records (DS-1)
+      grants:
+        - principal: ${var.engineers_group}
+          privileges: [ALL_PRIVILEGES]
+
+    curated:
+      catalog_name: ${var.catalog}
+      name: curated
+      comment: Curated Amazon orders, items, products, returns, refunds and settlement (DS-1)
+      grants:
+        - principal: ${var.engineers_group}
+          privileges: [ALL_PRIVILEGES]
+        - principal: ${var.readers_group}
+          privileges: [USE_SCHEMA, SELECT]
+
+    reporting:
+      catalog_name: ${var.catalog}
+      name: reporting
+      comment: Dashboard-facing Amazon sales aggregates (DS-1)
+      grants:
+        - principal: ${var.engineers_group}
+          privileges: [ALL_PRIVILEGES]
+        - principal: ${var.readers_group}
+          privileges: [USE_SCHEMA, SELECT]
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.raw.name}
+      name: landing
+      volume_type: MANAGED
+      comment: "Amazon extracts: original/, normalized/, _staging/, reconciliation/"
+      grants:
+        - principal: ${var.engineers_group}
+          privileges: [READ_VOLUME, WRITE_VOLUME]

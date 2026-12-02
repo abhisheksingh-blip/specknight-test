@@ -1,0 +1,168 @@
+# Daily Amazon refresh: governance SQL -> SP-API extracts -> promote -> pipeline -> checks -> PII purge.
+# STANDARD performance: a daily batch with no tight deadline.
+resources:
+  jobs:
+    amazon_sales_refresh:
+      name: amazon-sales-refresh
+      description: Daily Amazon Seller Central (SP-API) refresh into ${var.catalog} (DS-1)
+      schedule:
+        quartz_cron_expression: ${var.refresh_cron}
+        timezone_id: UTC
+      max_concurrent_runs: 1
+      timeout_seconds: 10800
+      performance_target: STANDARD
+      health:
+        rules:
+          - metric: RUN_DURATION_SECONDS
+            op: GREATER_THAN
+            value: 7200
+      email_notifications:
+        on_failure: ${var.alert_recipients}
+        on_duration_warning_threshold_exceeded: ${var.alert_recipients}
+      tags:
+        team: ${var.team}
+        ticket: DS-1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: seller_accounts
+          default: ${var.seller_accounts}
+        - name: marketplace_ids
+          default: ${var.marketplace_ids}
+        - name: backfill_start_date
+          default: ${var.backfill_start_date}
+        - name: window_start
+          default: ""
+        - name: window_end
+          default: ""
+        - name: overlap_hours
+          default: ${var.overlap_hours}
+        - name: datasets
+          default: order_lines,returns_fba,returns_mfn,settlement,listings,catalog_items
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      permissions:
+        - level: CAN_MANAGE
+          group_name: ${var.engineers_group}
+        - level: CAN_VIEW
+          group_name: ${var.readers_group}
+
+      tasks:
+        - task_key: setup_governance
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../sql/governance/00_mask_functions.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              raw_schema: ${resources.schemas.raw.name}
+              pii_readers_group: ${var.pii_readers_group}
+
+        - task_key: setup_governance_control_tables
+          depends_on: [{task_key: setup_governance}]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../sql/governance/01_control_tables.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              raw_schema: ${resources.schemas.raw.name}
+
+        - task_key: setup_governance_tags
+          depends_on: [{task_key: setup_governance_control_tables}]
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../sql/governance/02_comments_tags.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              raw_schema: ${resources.schemas.raw.name}
+
+        - task_key: extract_orders
+          depends_on: [{task_key: setup_governance_tags}]
+          environment_key: default
+          max_retries: 2
+          min_retry_interval_millis: 600000
+          python_wheel_task:
+            package_name: amazon_sales
+            entry_point: extract_orders
+            parameters: &extract_params
+              - --catalog={{job.parameters.catalog}}
+              - --raw-schema=${resources.schemas.raw.name}
+              - --curated-schema=${resources.schemas.curated.name}
+              - --job-run-id={{job.run_id}}
+              - --seller-accounts={{job.parameters.seller_accounts}}
+              - --marketplace-ids={{job.parameters.marketplace_ids}}
+              - --backfill-start-date={{job.parameters.backfill_start_date}}
+              - --window-start={{job.parameters.window_start}}
+              - --window-end={{job.parameters.window_end}}
+              - --overlap-hours={{job.parameters.overlap_hours}}
+              - --datasets={{job.parameters.datasets}}
+
+        - task_key: extract_reports
+          depends_on: [{task_key: setup_governance_tags}]
+          environment_key: default
+          max_retries: 2
+          min_retry_interval_millis: 600000
+          python_wheel_task:
+            package_name: amazon_sales
+            entry_point: extract_reports
+            parameters: *extract_params
+
+        - task_key: extract_catalog
+          depends_on: [{task_key: setup_governance_tags}]
+          environment_key: default
+          max_retries: 2
+          min_retry_interval_millis: 600000
+          python_wheel_task:
+            package_name: amazon_sales
+            entry_point: extract_catalog
+            parameters: *extract_params
+
+        - task_key: promote_landing
+          depends_on:
+            - task_key: extract_orders
+            - task_key: extract_reports
+            - task_key: extract_catalog
+          environment_key: default
+          python_wheel_task:
+            package_name: amazon_sales
+            entry_point: promote_landing
+            parameters: *extract_params
+
+        - task_key: refresh_pipeline
+          depends_on: [{task_key: promote_landing}]
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.amazon_sales_pipeline.id}
+            full_refresh: false
+
+        - task_key: quality_checks
+          depends_on: [{task_key: refresh_pipeline}]
+          environment_key: default
+          python_wheel_task:
+            package_name: amazon_sales
+            entry_point: quality_checks
+            parameters:
+              - --catalog={{job.parameters.catalog}}
+              - --raw-schema=${resources.schemas.raw.name}
+              - --curated-schema=${resources.schemas.curated.name}
+              - --reporting-schema=${resources.schemas.reporting.name}
+              - --job-run-id={{job.run_id}}
+              - --freshness-max-hours=${var.freshness_max_hours}
+              - --datasets={{job.parameters.datasets}}
+
+        - task_key: purge_expired_pii
+          depends_on: [{task_key: quality_checks}]
+          environment_key: default
+          python_wheel_task:
+            package_name: amazon_sales
+            entry_point: purge_expired_pii
+            parameters:
+              - --catalog={{job.parameters.catalog}}
+              - --raw-schema=${resources.schemas.raw.name}
+              - --job-run-id={{job.run_id}}
+              - --pii-retention-days=${var.pii_retention_days}

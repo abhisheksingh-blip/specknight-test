@@ -1,0 +1,7 @@
+settlement-id	settlement-start-date	settlement-end-date	deposit-date	total-amount	currency	transaction-type	order-id	merchant-order-id	adjustment-id	shipment-id	marketplace-name	amount-type	amount-description	amount	fulfillment-id	posted-date	posted-date-time	order-item-code	merchant-order-item-id	merchant-adjustment-item-id	sku	quantity-purchased	promotion-id
+9000000001	2025-03-01 00:00:00 UTC	2025-03-15 00:00:00 UTC	2025-03-17 00:00:00 UTC	30.75	USD																		
+9000000001						Order	111-0000001-0000001			SHIP1	Amazon.com	ItemPrice	Principal	25.00	AFN	2025-03-02	2025-03-02 10:00:00 UTC	10000000000001			SKU-RED	2	
+9000000001						Order	111-0000001-0000001			SHIP1	Amazon.com	ItemFees	FBAPerUnitFulfillmentFee	-3.25	AFN	2025-03-02	2025-03-02 10:00:00 UTC	10000000000001			SKU-RED	2	
+9000000001						Refund	111-0000001-0000001		ADJ1		Amazon.com	ItemPrice	Principal	-10.00	AFN	2025-03-05	2025-03-05 12:00:00 UTC	10000000000001			SKU-RED		
+9000000001						Refund	111-0000001-0000001		ADJ1		Amazon.com	ItemPrice	Tax	-1.00	AFN	2025-03-05	2025-03-05 12:00:00 UTC	10000000000001			SKU-RED		
+9000000001						Refund	111-0000001-0000001		ADJ1		Amazon.com	ItemFees	Commission	0.50	AFN	2025-03-05	2025-03-05 12:00:00 UTC	10000000000001			SKU-RED		

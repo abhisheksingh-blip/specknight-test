@@ -1,0 +1,9 @@
+.venv/
+dist/
+build/
+*.egg-info
+.databricks/
+__pycache__/
+spark-warehouse/
+metastore_db/
+derby.log

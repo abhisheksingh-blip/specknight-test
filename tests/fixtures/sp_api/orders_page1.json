@@ -1,0 +1,14 @@
+{"payload": {"Orders": [{
+  "AmazonOrderId": "111-0000001-0000001",
+  "PurchaseDate": "2025-03-01T06:30:00Z",
+  "LastUpdateDate": "2025-03-02T10:00:00Z",
+  "OrderStatus": "Shipped",
+  "FulfillmentChannel": "AFN",
+  "SalesChannel": "Amazon.com",
+  "MarketplaceId": "ATVPDKIKX0DER",
+  "IsBusinessOrder": false,
+  "OrderTotal": {"CurrencyCode": "USD", "Amount": "45.00"},
+  "BuyerInfo": {"BuyerEmail": "synthetic-buyer@example.invalid", "BuyerName": "Synthetic Buyer"},
+  "ShippingAddress": {"Name": "Synthetic Recipient", "AddressLine1": "1 Test Street", "Phone": "+1-555-0100",
+                      "City": "SEATTLE", "StateOrRegion": "WA", "PostalCode": "98101", "CountryCode": "US"}
+}], "NextToken": "page-2-token"}}

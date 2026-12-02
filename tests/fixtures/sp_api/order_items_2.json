@@ -1,0 +1,4 @@
+{"payload": {"AmazonOrderId": "111-0000002-0000002", "OrderItems": [
+  {"OrderItemId": "10000000000003", "ASIN": "B0TEST0001", "SellerSKU": "SKU-RED", "Title": "Test widget red",
+   "QuantityOrdered": 1, "QuantityShipped": 0}
+]}}

@@ -1,0 +1,27 @@
+resources:
+  pipelines:
+    amazon_sales_pipeline:
+      name: amazon-sales-pipeline
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.curated.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      # src is on the import path, so pipeline files import the amazon_sales package.
+      root_path: ../src
+      libraries:
+        - glob:
+            include: ../src/amazon_sales/pipeline/**
+      configuration:
+        spark.sql.session.timeZone: UTC
+        amazon.catalog: ${var.catalog}
+        amazon.raw_schema: ${resources.schemas.raw.name}
+        amazon.curated_schema: ${resources.schemas.curated.name}
+        amazon.reporting_schema: ${resources.schemas.reporting.name}
+        amazon.landing_root: /Volumes/${var.catalog}/${resources.schemas.raw.name}/landing
+        amazon.marketplace_ids: ${var.marketplace_ids}
+      permissions:
+        - level: CAN_MANAGE
+          group_name: ${var.engineers_group}
+        - level: CAN_VIEW
+          group_name: ${var.readers_group}

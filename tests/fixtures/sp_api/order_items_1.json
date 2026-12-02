@@ -1,0 +1,9 @@
+{"payload": {"AmazonOrderId": "111-0000001-0000001", "OrderItems": [
+  {"OrderItemId": "10000000000001", "ASIN": "B0TEST0001", "SellerSKU": "SKU-RED", "Title": "Test widget red",
+   "QuantityOrdered": 2, "QuantityShipped": 2,
+   "ItemPrice": {"CurrencyCode": "USD", "Amount": "25.00"}, "ItemTax": {"CurrencyCode": "USD", "Amount": "2.50"},
+   "ShippingPrice": {"CurrencyCode": "USD", "Amount": "0.00"}, "PromotionDiscount": {"CurrencyCode": "USD", "Amount": "0.00"}},
+  {"OrderItemId": "10000000000002", "ASIN": "B0TEST0002", "SellerSKU": "SKU-BLUE", "Title": "Test widget blue",
+   "QuantityOrdered": 1, "QuantityShipped": 1,
+   "ItemPrice": {"CurrencyCode": "USD", "Amount": "20.00"}, "ItemTax": {"CurrencyCode": "USD", "Amount": "2.00"}}
+]}}
