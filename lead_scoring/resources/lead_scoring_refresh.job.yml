@@ -1,0 +1,115 @@
+# On-demand lead scoring refresh: pipeline -> notes signal -> gold -> views -> grants -> reconcile.
+# STANDARD performance: small batch, no deadline. Schedule paused until open question 7 is decided.
+resources:
+  jobs:
+    lead_scoring_refresh:
+      name: lead_scoring_refresh
+      description: Bronze/silver/gold lead scoring of the Datablist AI lead scoring CSV in ${var.catalog} (TES-1)
+      schedule:
+        quartz_cron_expression: "0 0 6 ? * MON"
+        timezone_id: UTC
+        pause_status: PAUSED
+      max_concurrent_runs: 1
+      timeout_seconds: 1800
+      performance_target: STANDARD
+      email_notifications:
+        on_failure: ${var.alert_recipients}
+      tags:
+        ticket: TES-1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: schema
+          default: ${resources.schemas.lead_scoring.name}
+        - name: notes_method
+          default: ${var.notes_method}
+        - name: ai_endpoint
+          default: ${var.ai_endpoint}
+        - name: warehouse_id
+          default: ${var.warehouse_id}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - pyyaml==6.0.2
+      permissions:
+        - level: CAN_MANAGE
+          group_name: ${var.engineers_group}
+        - level: CAN_VIEW
+          group_name: ${var.analysts_group}
+
+      tasks:
+        - task_key: ingest_bronze_silver
+          max_retries: 1
+          min_retry_interval_millis: 120000
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.lead_scoring_bronze_silver.id}
+            full_refresh: false
+
+        - task_key: notes_signal
+          depends_on: [{task_key: ingest_bronze_silver}]
+          environment_key: default
+          max_retries: 1
+          min_retry_interval_millis: 120000
+          spark_python_task:
+            python_file: ../src/tasks/notes_signal.py
+            parameters:
+              - --catalog={{job.parameters.catalog}}
+              - --schema={{job.parameters.schema}}
+              - --notes-method={{job.parameters.notes_method}}
+              - --ai-endpoint={{job.parameters.ai_endpoint}}
+              - --bundle-root=${workspace.file_path}
+
+        - task_key: build_gold
+          depends_on: [{task_key: notes_signal}]
+          environment_key: default
+          max_retries: 1
+          min_retry_interval_millis: 120000
+          spark_python_task:
+            python_file: ../src/tasks/build_gold.py
+            parameters:
+              - --catalog={{job.parameters.catalog}}
+              - --schema={{job.parameters.schema}}
+              - --bundle-root=${workspace.file_path}
+
+        - task_key: gold_views
+          depends_on: [{task_key: build_gold}]
+          max_retries: 1
+          min_retry_interval_millis: 120000
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql/gold_views.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              pii_readers_group: ${var.pii_readers_group}
+
+        - task_key: apply_governance
+          depends_on: [{task_key: gold_views}]
+          max_retries: 1
+          min_retry_interval_millis: 120000
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql/governance.sql
+            parameters:
+              catalog: "{{job.parameters.catalog}}"
+              schema: "{{job.parameters.schema}}"
+              engineers_group: ${var.engineers_group}
+              analysts_group: ${var.analysts_group}
+              consumers_group: ${var.consumers_group}
+
+        - task_key: reconcile
+          depends_on: [{task_key: apply_governance}]
+          environment_key: default
+          max_retries: 1
+          min_retry_interval_millis: 120000
+          spark_python_task:
+            python_file: ../src/tasks/reconcile.py
+            parameters:
+              - --catalog={{job.parameters.catalog}}
+              - --schema={{job.parameters.schema}}
+              - --run-id={{job.run_id}}
+              - --bundle-root=${workspace.file_path}

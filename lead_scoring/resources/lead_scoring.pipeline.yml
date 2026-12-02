@@ -1,0 +1,24 @@
+resources:
+  pipelines:
+    lead_scoring_bronze_silver:
+      name: lead_scoring_bronze_silver
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.lead_scoring.name}
+      serverless: true
+      continuous: false
+      channel: CURRENT
+      # src is on the import path, so the pipeline file imports the lead_scoring package.
+      root_path: ../src
+      libraries:
+        - glob:
+            include: ../src/pipelines/**
+      configuration:
+        spark.sql.session.timeZone: UTC
+        lead_scoring.catalog: ${var.catalog}
+        lead_scoring.source_path: /Volumes/${var.catalog}/${resources.schemas.lead_scoring.name}/landing/ai_lead_scoring/
+        lead_scoring.config_dir: ${workspace.file_path}/config
+      permissions:
+        - level: CAN_MANAGE
+          group_name: ${var.engineers_group}
+        - level: CAN_VIEW
+          group_name: ${var.analysts_group}

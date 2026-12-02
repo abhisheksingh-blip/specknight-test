@@ -1,0 +1,827 @@
+{
+  "datasets": [
+    {
+      "name": "ds_tiers",
+      "displayName": "Leads by tier",
+      "queryLines": [
+        "SELECT priority_tier, tier_order, lead_count FROM gold_leads_by_tier_v ORDER BY tier_order "
+      ]
+    },
+    {
+      "name": "ds_score_distribution",
+      "displayName": "Score distribution",
+      "queryLines": [
+        "SELECT score_bucket, bucket_start, lead_count FROM gold_score_distribution_v ORDER BY bucket_start "
+      ]
+    },
+    {
+      "name": "ds_seniority",
+      "displayName": "Score by seniority",
+      "queryLines": [
+        "SELECT seniority_level, lead_count, avg_score FROM gold_score_by_seniority_v ORDER BY avg_score DESC "
+      ]
+    },
+    {
+      "name": "ds_function",
+      "displayName": "Score by function",
+      "queryLines": [
+        "SELECT job_function, lead_count, avg_score FROM gold_score_by_function_v ORDER BY avg_score DESC "
+      ]
+    },
+    {
+      "name": "ds_company_attributes",
+      "displayName": "Score by company attribute",
+      "queryLines": [
+        "SELECT attribute_name, attribute_value, lead_count, avg_score FROM gold_score_by_company_attribute_v ORDER BY avg_score DESC "
+      ]
+    },
+    {
+      "name": "ds_website_share",
+      "displayName": "Website share",
+      "queryLines": [
+        "SELECT website_label, has_valid_website, lead_count, share FROM gold_website_share_v "
+      ]
+    },
+    {
+      "name": "ds_top_leads",
+      "displayName": "Top leads",
+      "queryLines": [
+        "SELECT lead_score, priority_tier, score_drivers, title_points, company_points, website_points, notes_points, company_name, job_title, seniority_level, job_function, industry, company_size_band, country, notes_signal, full_name, email, phone FROM gold_top_leads_v ORDER BY lead_score DESC, lead_key LIMIT 200 "
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Overview",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "overview_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Lead Scoring Analysis\n",
+                "\n",
+                "Datablist AI lead scoring sample (TES-1). Score 0-100 = title + company + website + notes points; Hot >= 70, Warm 40-69, Cold < 40. See docs/scoring_model.md."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total_leads",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_tiers",
+                  "fields": [
+                    {
+                      "name": "sum(lead_count)",
+                      "expression": "SUM(`lead_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(lead_count)",
+                  "displayName": "Scored leads",
+                  "format": {
+                    "type": "number",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 0
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Scored leads"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "leads_by_tier",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_tiers",
+                  "fields": [
+                    {
+                      "name": "priority_tier",
+                      "expression": "`priority_tier`"
+                    },
+                    {
+                      "name": "lead_count",
+                      "expression": "`lead_count`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "priority_tier",
+                  "displayName": "Priority tier",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "Hot",
+                        "Warm",
+                        "Cold"
+                      ]
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "lead_count",
+                  "displayName": "Leads",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "priority_tier",
+                  "displayName": "Priority tier",
+                  "scale": {
+                    "type": "categorical",
+                    "mappings": [
+                      {
+                        "value": "Hot",
+                        "color": "#D55E00"
+                      },
+                      {
+                        "value": "Warm",
+                        "color": "#E69F00"
+                      },
+                      {
+                        "value": "Cold",
+                        "color": "#0072B2"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Leads by priority tier"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 8,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "score_distribution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_score_distribution",
+                  "fields": [
+                    {
+                      "name": "score_bucket",
+                      "expression": "`score_bucket`"
+                    },
+                    {
+                      "name": "lead_count",
+                      "expression": "`lead_count`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "score_bucket",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "0-9",
+                        "10-19",
+                        "20-29",
+                        "30-39",
+                        "40-49",
+                        "50-59",
+                        "60-69",
+                        "70-79",
+                        "80-89",
+                        "90-100"
+                      ]
+                    }
+                  },
+                  "displayName": "Score bucket"
+                },
+                "y": {
+                  "fieldName": "lead_count",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Leads"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Distribution of lead scores"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "website_share",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_website_share",
+                  "fields": [
+                    {
+                      "name": "website_label",
+                      "expression": "`website_label`"
+                    },
+                    {
+                      "name": "lead_count",
+                      "expression": "`lead_count`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "lead_count",
+                  "displayName": "Leads",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "website_label",
+                  "displayName": "Company website",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Leads with vs without a company website"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "segments",
+      "displayName": "Segments",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "segments_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Segments\n",
+                "\n",
+                "Average lead score by seniority, job function and company attribute."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "score_by_seniority",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_seniority",
+                  "fields": [
+                    {
+                      "name": "seniority_level",
+                      "expression": "`seniority_level`"
+                    },
+                    {
+                      "name": "avg_score",
+                      "expression": "`avg_score`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "seniority_level",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "custom-order",
+                      "orderedValues": [
+                        "C-level",
+                        "VP",
+                        "Director",
+                        "Manager",
+                        "Individual contributor",
+                        "Unknown"
+                      ]
+                    }
+                  },
+                  "displayName": "Seniority level"
+                },
+                "y": {
+                  "fieldName": "avg_score",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Average score"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average score by seniority"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "score_by_function",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_function",
+                  "fields": [
+                    {
+                      "name": "job_function",
+                      "expression": "`job_function`"
+                    },
+                    {
+                      "name": "avg_score",
+                      "expression": "`avg_score`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "job_function",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Job function"
+                },
+                "y": {
+                  "fieldName": "avg_score",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Average score"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average score by job function"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "filter_attribute_name",
+            "queries": [
+              {
+                "name": "ds_company_attributes_attribute_name",
+                "query": {
+                  "datasetName": "ds_company_attributes",
+                  "fields": [
+                    {
+                      "name": "attribute_name",
+                      "expression": "`attribute_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "attribute_name",
+                    "displayName": "Company attribute",
+                    "queryName": "ds_company_attributes_attribute_name"
+                  }
+                ]
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "industry"
+                      }
+                    ]
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Company attribute"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "score_by_company_attribute",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_company_attributes",
+                  "fields": [
+                    {
+                      "name": "attribute_value",
+                      "expression": "`attribute_value`"
+                    },
+                    {
+                      "name": "avg_score",
+                      "expression": "`avg_score`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "attribute_value",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Attribute value"
+                },
+                "y": {
+                  "fieldName": "avg_score",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Average score"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Average score by company attribute value"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "top_leads",
+      "displayName": "Top leads",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "top_header",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## Top leads\n",
+                "\n",
+                "Highest-scoring leads with the factors behind each score. Contact fields show *** unless you are in the PII readers group."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "top_leads_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_top_leads",
+                  "fields": [
+                    {
+                      "name": "lead_score",
+                      "expression": "`lead_score`"
+                    },
+                    {
+                      "name": "priority_tier",
+                      "expression": "`priority_tier`"
+                    },
+                    {
+                      "name": "score_drivers",
+                      "expression": "`score_drivers`"
+                    },
+                    {
+                      "name": "title_points",
+                      "expression": "`title_points`"
+                    },
+                    {
+                      "name": "company_points",
+                      "expression": "`company_points`"
+                    },
+                    {
+                      "name": "website_points",
+                      "expression": "`website_points`"
+                    },
+                    {
+                      "name": "notes_points",
+                      "expression": "`notes_points`"
+                    },
+                    {
+                      "name": "company_name",
+                      "expression": "`company_name`"
+                    },
+                    {
+                      "name": "job_title",
+                      "expression": "`job_title`"
+                    },
+                    {
+                      "name": "seniority_level",
+                      "expression": "`seniority_level`"
+                    },
+                    {
+                      "name": "job_function",
+                      "expression": "`job_function`"
+                    },
+                    {
+                      "name": "industry",
+                      "expression": "`industry`"
+                    },
+                    {
+                      "name": "company_size_band",
+                      "expression": "`company_size_band`"
+                    },
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    },
+                    {
+                      "name": "notes_signal",
+                      "expression": "`notes_signal`"
+                    },
+                    {
+                      "name": "full_name",
+                      "expression": "`full_name`"
+                    },
+                    {
+                      "name": "email",
+                      "expression": "`email`"
+                    },
+                    {
+                      "name": "phone",
+                      "expression": "`phone`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "lead_score",
+                    "displayName": "Score"
+                  },
+                  {
+                    "fieldName": "priority_tier",
+                    "displayName": "Tier"
+                  },
+                  {
+                    "fieldName": "score_drivers",
+                    "displayName": "Score drivers"
+                  },
+                  {
+                    "fieldName": "title_points",
+                    "displayName": "Title pts"
+                  },
+                  {
+                    "fieldName": "company_points",
+                    "displayName": "Company pts"
+                  },
+                  {
+                    "fieldName": "website_points",
+                    "displayName": "Website pts"
+                  },
+                  {
+                    "fieldName": "notes_points",
+                    "displayName": "Notes pts"
+                  },
+                  {
+                    "fieldName": "company_name",
+                    "displayName": "Company"
+                  },
+                  {
+                    "fieldName": "job_title",
+                    "displayName": "Job title"
+                  },
+                  {
+                    "fieldName": "seniority_level",
+                    "displayName": "Seniority"
+                  },
+                  {
+                    "fieldName": "job_function",
+                    "displayName": "Function"
+                  },
+                  {
+                    "fieldName": "industry",
+                    "displayName": "Industry"
+                  },
+                  {
+                    "fieldName": "company_size_band",
+                    "displayName": "Company size"
+                  },
+                  {
+                    "fieldName": "country",
+                    "displayName": "Country"
+                  },
+                  {
+                    "fieldName": "notes_signal",
+                    "displayName": "Notes signal"
+                  },
+                  {
+                    "fieldName": "full_name",
+                    "displayName": "Name (masked)"
+                  },
+                  {
+                    "fieldName": "email",
+                    "displayName": "Email (masked)"
+                  },
+                  {
+                    "fieldName": "phone",
+                    "displayName": "Phone (masked)"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Top-scoring leads"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 12
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#FCFCFC",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "widgetBorderColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#0072B2",
+        "#E69F00",
+        "#009E73",
+        "#CC79A7",
+        "#D55E00",
+        "#56B4E9",
+        "#F0E442"
+      ],
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

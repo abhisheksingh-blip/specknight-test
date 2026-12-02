@@ -1,0 +1,48 @@
+# Logical lead field -> header of the Datablist "AI lead scoring" CSV (TES-1).
+# PROVISIONAL – confirm against the downloaded file (open question 5) and remove this marker.
+#
+# source_header: header after snake_case conversion in bronze (e.g. "Job Title" -> job_title),
+#                a list of headers (joined with a space, e.g. first and last name), or null when
+#                the file has no such column (the field becomes NULL and scores 0).
+# pii:           true for contact fields: tagged pii=true in bronze/silver, never copied to
+#                gold_scored_leads, masked by mask_pii in gold_top_leads_v.
+# type:          optional. integer | integer_range ("250", "51-200", "1,000", "10000+").
+#                A non-blank value that does not parse rejects the row as unparseable_value.
+fields:
+  lead_id:
+    source_header: lead_id
+    pii: false
+  full_name:
+    source_header: [first_name, last_name]
+    pii: true
+  email:
+    source_header: email
+    pii: true
+  phone:
+    source_header: phone
+    pii: true
+  job_title:
+    source_header: job_title
+    pii: false
+  company_name:
+    source_header: company
+    pii: false
+  website:
+    source_header: website
+    pii: false
+  industry:
+    source_header: industry
+    pii: false
+  company_size:
+    source_header: company_size
+    pii: false
+    type: integer_range
+  revenue:
+    source_header: annual_revenue
+    pii: false
+  country:
+    source_header: country
+    pii: false
+  notes:
+    source_header: notes
+    pii: false

@@ -1,0 +1,18 @@
+resources:
+  dashboards:
+    lead_scoring_analysis:
+      display_name: Lead Scoring Analysis
+      file_path: ../dashboards/lead_scoring.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      # Dataset queries use bare view names; these fill in catalog and schema (CLI >= 0.281.0).
+      dataset_catalog: ${var.catalog}
+      dataset_schema: ${resources.schemas.lead_scoring.name}
+      # Viewers query as themselves, so grants and mask_pii apply per viewer (AC-12).
+      embed_credentials: false
+      permissions:
+        - level: CAN_MANAGE
+          group_name: ${var.engineers_group}
+        - level: CAN_RUN
+          group_name: ${var.analysts_group}
+        - level: CAN_RUN
+          group_name: ${var.consumers_group}
