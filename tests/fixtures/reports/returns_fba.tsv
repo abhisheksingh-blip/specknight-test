@@ -1,0 +1,2 @@
+return-date	order-id	sku	asin	fnsku	product-name	quantity	fulfillment-center-id	detailed-disposition	reason	status	license-plate-number	customer-comments
+2025-03-06T09:00:00+00:00	111-0000001-0000001	SKU-RED	B0TEST0001	X00TEST001	Test widget red	1	SEA8	SELLABLE	NOT_AS_DESCRIBED	Unit returned to inventory	LPNTEST0001	synthetic comment

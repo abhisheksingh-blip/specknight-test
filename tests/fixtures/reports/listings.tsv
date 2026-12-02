@@ -1,0 +1,3 @@
+item-name	item-description	listing-id	seller-sku	price	quantity	open-date	image-url	item-is-marketplace	product-id-type	zshop-shipping-fee	item-note	item-condition	asin1	asin2	asin3	product-id	fulfillment-channel	status
+Test widget red		LIST001	SKU-RED	12.50	10	2024-12-01 10:00:00 PST		y	1			11	B0TEST0001			B0TEST0001	AMAZON_NA	Active
+Test widget blue		LIST002	SKU-BLUE	20.00	0	2024-12-02 10:00:00 PST		y	1			11	B0TEST0002			B0TEST0002	DEFAULT	Inactive

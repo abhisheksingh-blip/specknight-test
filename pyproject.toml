@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "amazon_sales"
+version = "0.1.0"
+description = "Amazon Seller Central (SP-API) ingestion into Unity Catalog Delta tables (DS-1)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pyspark==3.5.0",
+    "chispa",
+    "databricks-sdk",
+    "build",
+    "pyyaml",
+]
+
+[project.scripts]
+extract_orders = "amazon_sales.extract.main:extract_orders"
+extract_reports = "amazon_sales.extract.main:extract_reports"
+extract_catalog = "amazon_sales.extract.main:extract_catalog"
+promote_landing = "amazon_sales.extract.main:promote_landing"
+quality_checks = "amazon_sales.quality.checks:main"
+purge_expired_pii = "amazon_sales.quality.retention:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/amazon_sales"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+markers = ["integration: runs against a deployed dev bundle"]

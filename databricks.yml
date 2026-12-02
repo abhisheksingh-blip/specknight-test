@@ -1,0 +1,75 @@
+# Amazon Seller Central sales lakehouse (DS-1).
+# Deploy: databricks bundle deploy -t dev | prod   (see README.md for prerequisites)
+bundle:
+  name: amazon-sales
+
+include:
+  - resources/*.yml
+
+artifacts:
+  default:
+    type: whl
+    build: python -m build --wheel
+    path: .
+
+variables:
+  catalog:
+    description: Unity Catalog catalog for all Amazon objects (never `samples`)
+    default: amazon_sales
+  service_principal_application_id:
+    description: Application ID of service principal amazon-sales-sp (prod run_as)
+    default: ""
+  warehouse_id:
+    description: SQL warehouse that runs the governance SQL files
+    default: ""
+  alert_recipients:
+    description: E-mail addresses notified when the refresh fails or runs long
+    type: complex
+    default: []
+  engineers_group:
+    description: Owners of the Amazon data (manage job, pipeline, raw schema)
+    default: amazon_sales_engineers
+  readers_group:
+    description: Readers of curated and reporting tables
+    default: amazon_sales_readers
+  pii_readers_group:
+    description: Group allowed to see unmasked PII columns
+    default: amazon_sales_pii_readers
+  seller_accounts:
+    description: Comma-separated seller accounts (secret key prefixes in scope amazon-sp-api)
+    default: default
+  marketplace_ids:
+    description: Comma-separated Amazon marketplace IDs, e.g. ATVPDKIKX0DER
+    default: ATVPDKIKX0DER
+  backfill_start_date:
+    description: First purchase date to load when no watermark exists (Open question 4)
+    default: "2024-01-01"
+  refresh_cron:
+    description: Quartz cron of the daily refresh (UTC)
+    default: "0 0 5 * * ?"
+  overlap_hours:
+    description: Hours re-read before the last watermark on every run
+    default: "48"
+  freshness_max_hours:
+    description: Maximum age of the last successful extract before the run fails
+    default: "30"
+  pii_retention_days:
+    description: Days PII columns are kept in bronze (Open question 7)
+    default: "365"
+  team:
+    description: Cost-attribution tag
+    default: data-engineering
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+    run_as:
+      service_principal_name: ${var.service_principal_application_id}
+    presets:
+      tags:
+        team: ${var.team}
+        ticket: DS-1
