@@ -1,0 +1,27 @@
+Lead ID,First Name,Last Name,Email,Phone,Job Title,Company,Website,Industry,Company Size,Annual Revenue,Country,Notes
+L001,Alice,Smith,alice.smith@acmesoft.example.com,+1-555-0101,Chief Executive Officer,AcmeSoft,https://www.acmesoft.com/about,Software,250,$10M-$50M,united states,Asked for pricing and a demo next week
+L002,Bob,Jones,bob@northwind.io,+49-555-0102,VP Sales,Northwind,northwind.io,Technology,51-200,$1M-$10M,Germany,"Interested, follow up in Q3"
+L002,Robert,Jones,robert.jones@northwind.io,+49-555-0103,Vice President of Sales,Northwind GmbH,www.northwind.io,Technology,51-200,$1M-$10M,Germany,Wants a contract draft
+,,,,+1-555-0104,Analyst,Ghost Corp,ghost.example,Retail,20,,Canada,No contact details
+L005,carol,WHITE,Carol.White@Brightpath.example.org,+44-555-0105,Head of Marketing / Director,Brightpath,http://brightpath.example.org,Healthcare,1001-5000,$50M-$100M,united kingdom,"Met at webinar.
+Said ""send the proposal"" by Friday"
+L006,Dan,Brown,dan.brown@contoso.example,+1-555-0106,Account Manager,Contoso,contoso.example,Retail,lots,,United States,Evaluating options
+L007,Eve,Black,eve.black@fabrikam.example,,Software Engineer,Fabrikam,not a url,Manufacturing,11-50,,France,
+L008,Frank,Green,frank.green@gmail.com,+1-555-0108,IT Manager,Green Consulting,gmail.com,Consulting,5,<$1M,United States,"Not interested, uses a competitor"
+L009,Grace,Hall,grace.hall@tailspin.example,,,Tailspin,tailspin.example,Education,,,Australia,Just browsing for now
+L010,Henry,King,henry.king@woodgrove.example,,asdf,Woodgrove,woodgrove.example,Financial Services,300,,Canada,  
+L011,Ivy,Lee,ivy.lee@litware.example,+1-555-0111,COO,Litware,https://litware.example/,Software,"1,000",$100M+,United States,"Budget approved, ready to buy"
+L012,Jack,Moss,jack.moss@proseware.example,,Director of Finance,Proseware,proseware.example,Financial Services,10000+,$100M+,Ireland,Requested a quote
+L013,Kate,Nash,kate.nash@adatum.example,,Marketing Specialist,Adatum,adatum.example,Retail,45,,Spain,Downloaded the whitepaper
+L014,Liam,Owen,liam.owen@lucerne.example,,Operations Supervisor,Lucerne,lucerne.example,Manufacturing,700,,Italy,
+L015,Mia,Price,mia.price@relecloud.example,,Data Scientist,Relecloud,relecloud.example,Technology,120,,India,Meeting booked
+L016,Noah,Quinn,noah@quinn-tech.co.uk,+44-555-0116,CTO,Quinn Tech,HTTPS://WWW.Quinn-Tech.co.uk:8443/x?y=1,Software,60,,United Kingdom,Trial started
+L017,Olivia,Reed,olivia.reed@margie.example,,HR Coordinator,Margie Travel,margie.example,Travel,30,,Netherlands,Call back next year
+L018,Paul,Stone,paul.stone@wingtip.example,,Sales Development Representative,Wingtip,wingtip.example,Software,80,,United States,Interested in onboarding
+L019,Quinn,Taylor,quinn.taylor@alpine.example,,Founder & CEO,Alpine Ski House,alpine.example,Retail,9,<$1M,Switzerland,Urgent: needs pricing
+L020,Ray,Ueda,ray.ueda@humongous.example,,Project Manager,Humongous,humongous.example,Insurance,400,,Japan,Follow-up scheduled,EXTRA
+,Rita,Upton,Rita.Upton@vertex.example,,Logistics Analyst,Vertex,vertex.example,Manufacturing,150,,Mexico,Later
+,Sam,Vance,,,Purchasing Manager,Vance Org,vance.example.org,Retail,25,,Brazil,Interested
+L023,Tina,Wu,tina.wu@northridge.example,,Procurement Lead,Northridge,northridge.example,Retail,220,,China,Unsubscribe me
+L024,Uma,Xu,uma.xu@fourthcoffee.example,,Customer Success Manager,Fourth Coffee,fourthcoffee.example,Food,2000,,Singapore,
+L025,Victor,Young,victor.young@blueyonder.example,,President,Blue Yonder,blueyonder.example,Aviation,6000,$100M+,United States,Spam

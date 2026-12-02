@@ -1,0 +1,141 @@
+# Lead scoring rules (TES-1). See docs/scoring_model.md.
+# PROVISIONAL – weights and thresholds await approval (open question 3).
+# Any change to this file must bump scoring_version (semver); the version is stored on every
+# gold row and keys the stored notes signals, so old and new scores are never mixed.
+scoring_version: "1.0.0"
+
+# Maximum points per factor; must add up to 100 (lead_score range 0-100).
+max_points:
+  title: 40
+  company: 25
+  website: 10
+  notes: 25
+
+# Ordered: the first matching pattern wins. Patterns are Java regexes, matched
+# case-insensitively against the cleaned job title. No match (or blank title) -> Unknown.
+seniority_rules:
+  - level: C-level
+    pattern: '\b(ceo|cto|cfo|coo|cmo|cio|cro|ciso|chief|founder|co-founder|owner|(?<!vice )president)\b'
+  - level: VP
+    pattern: '\b(vp|svp|evp|avp|vice[ -]president)\b'
+  - level: Director
+    pattern: '\b(director|head)\b'
+  - level: Manager
+    pattern: '\b(manager|mgr|lead|supervisor)\b'
+  - level: Individual contributor
+    pattern: '\b(engineer|developer|analyst|specialist|associate|representative|rep|coordinator|consultant|executive|assistant|designer|accountant|administrator|scientist|architect|officer|agent|intern)\b'
+
+seniority_points:
+  C-level: 30
+  VP: 25
+  Director: 20
+  Manager: 14
+  Individual contributor: 7
+  Unknown: 0
+
+function_rules:
+  - function: Sales
+    pattern: '\b(sales|account executive|account manager|business development|bdr|sdr|revenue|cro)\b'
+  - function: Marketing
+    pattern: '\b(marketing|cmo|growth|brand|demand generation|content|seo|communications)\b'
+  - function: IT
+    pattern: '\b(it|cto|cio|ciso|information technology|software|engineer|engineering|developer|devops|data|security|technology|architect)\b'
+  - function: Operations
+    pattern: '\b(operations|coo|ops|supply chain|logistics|procurement)\b'
+  - function: Finance
+    pattern: '\b(finance|financial|cfo|accountant|accounting|controller)\b'
+  - function: HR
+    pattern: '\b(hr|human resources|people|talent|recruiter|recruiting)\b'
+  - function: Customer success
+    pattern: '\b(customer success|support|customer service)\b'
+  - function: Executive
+    pattern: '\b(ceo|chief executive|founder|co-founder|owner|president|managing director|general manager)\b'
+
+function_points:
+  target_functions: [Sales, Marketing, IT, Operations]
+  target: 10
+  other: 4
+  unknown: 0
+
+# Company attribute points: case-insensitive exact match on the silver/gold value.
+# A missing value scores 0; a present value with no entry scores `default`.
+# The sum over attributes is capped at company_rules.max_points.
+company_rules:
+  max_points: 25
+  # company_size -> company_size_band: the first number in the value (e.g. 51 for "51-200")
+  # falls in the first band whose max it does not exceed; max null = no upper bound.
+  company_size_bands:
+    - {band: "1-10", max: 10}
+    - {band: "11-50", max: 50}
+    - {band: "51-200", max: 200}
+    - {band: "201-1000", max: 1000}
+    - {band: "1001-5000", max: 5000}
+    - {band: "5000+", max: null}
+  attributes:
+    industry:
+      default: 2
+      values:
+        Software: 10
+        Technology: 10
+        Information Technology: 10
+        Saas: 10
+        Financial Services: 8
+        Healthcare: 7
+        Manufacturing: 6
+        Retail: 5
+        Education: 3
+    company_size_band:
+      default: 0
+      values:
+        "1-10": 2
+        "11-50": 5
+        "51-200": 8
+        "201-1000": 10
+        "1001-5000": 10
+        "5000+": 8
+    revenue:
+      default: 1
+      values:
+        "<$1M": 1
+        "$1M-$10M": 3
+        "$10M-$50M": 5
+        "$50M-$100M": 5
+        "$100M+": 5
+
+website:
+  valid_points: 10
+  # Domains that are not a company website.
+  free_mail_domains:
+    - gmail.com
+    - googlemail.com
+    - yahoo.com
+    - hotmail.com
+    - outlook.com
+    - live.com
+    - aol.com
+    - icloud.com
+    - proton.me
+    - protonmail.com
+    - gmx.com
+    - mail.com
+
+notes:
+  # Checked in this order: Negative, High, Medium, Low. The first list with a whole-word,
+  # case-insensitive match decides the signal. No match -> Neutral; blank notes -> Neutral.
+  keywords:
+    Negative: [not interested, unsubscribe, do not contact, competitor, spam, churned, bounced]
+    High: [demo, pricing, budget approved, ready to buy, purchase, contract, proposal, quote, trial, urgent, decision maker]
+    Medium: [interested, follow up, follow-up, evaluating, call back, callback, webinar, downloaded, meeting]
+    Low: [not now, later, next year, no budget, just browsing, student]
+  points:
+    High: 25
+    Medium: 15
+    Neutral: 8
+    Low: 3
+    Negative: 0
+
+# Lowest score of each tier, highest tier first.
+tiers:
+  Hot: 70
+  Warm: 40
+  Cold: 0

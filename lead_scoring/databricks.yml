@@ -1,0 +1,59 @@
+# Lead scoring of the Datablist "AI lead scoring" sample CSV (TES-1): bronze -> silver -> gold
+# and an AI/BI dashboard. Separate from the amazon-sales bundle at the repository root: it has
+# its own catalog (open question 2) and its own run_as service principal.
+# Deploy from this directory: databricks bundle deploy -t dev --var catalog=<catalog>
+bundle:
+  name: lead_scoring
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Writable Unity Catalog catalog for every lead scoring object (never `samples`; open question 2)
+  schema:
+    description: Schema for the bronze, silver and gold objects (dev prefixes it per user)
+    default: lead_scoring
+  warehouse_id:
+    description: SQL warehouse for the SQL tasks and the dashboard (Serverless Starter Warehouse)
+    default: 6ccd38a80fc899e0
+  run_as_sp:
+    description: Application ID of service principal lead_scoring_sp (prod run_as)
+    default: ""
+  engineers_group:
+    description: Data engineers; own the job, pipeline and tables
+    default: lead_scoring_engineers
+  analysts_group:
+    description: Data analysts; read bronze, silver and gold
+    default: lead_scoring_analysts
+  consumers_group:
+    description: Sales and marketing users; read gold and the dashboard
+    default: lead_scoring_consumers
+  pii_readers_group:
+    description: Members see unmasked contact fields in gold_top_leads_v (empty until open question 6)
+    default: lead_scoring_pii_readers
+  alert_recipients:
+    description: E-mail addresses (the engineers mailing list) notified when the refresh fails
+    type: complex
+    default: []
+  notes_method:
+    description: "Notes signal method: keyword (default) or ai_query (open question 4)"
+    default: keyword
+  ai_endpoint:
+    description: Serving endpoint used when notes_method = ai_query
+    default: databricks-claude-sonnet-4
+
+targets:
+  dev:
+    mode: development
+    default: true
+
+  prod:
+    mode: production
+    workspace:
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: ${var.run_as_sp}
+    presets:
+      tags:
+        ticket: TES-1

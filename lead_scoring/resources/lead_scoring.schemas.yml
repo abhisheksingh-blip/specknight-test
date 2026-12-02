@@ -1,0 +1,24 @@
+resources:
+  schemas:
+    lead_scoring:
+      catalog_name: ${var.catalog}
+      name: ${var.schema}
+      comment: Bronze, silver and gold layers for lead scoring of the Datablist AI lead scoring sample CSV (TES-1).
+      grants:
+        - principal: ${var.engineers_group}
+          privileges: [USE_SCHEMA, SELECT, MODIFY, CREATE_TABLE]
+        - principal: ${var.analysts_group}
+          privileges: [USE_SCHEMA]
+        - principal: ${var.consumers_group}
+          privileges: [USE_SCHEMA]
+
+  volumes:
+    landing:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.lead_scoring.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Landing zone for the Datablist AI lead scoring CSV (manual upload to ai_lead_scoring/).
+      grants:
+        - principal: ${var.engineers_group}
+          privileges: [READ_VOLUME, WRITE_VOLUME]

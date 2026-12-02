@@ -1,5 +1,10 @@
 # specknight-test
 
+This repository has two independent bundles:
+
+- The Amazon sales lakehouse (DS-1), described below. Its bundle is at the repository root.
+- The lead scoring analysis (TES-1) in [`lead_scoring/`](lead_scoring/README.md). It ingests the Datablist AI lead scoring CSV into bronze, silver and gold tables, scores each lead from its job title, company, website and notes, and feeds the AI/BI dashboard "Lead Scoring Analysis". It has its own catalog and its own service principal; run its `databricks bundle` commands from `lead_scoring/`. Its unit tests run with the rest (`python -m unittest discover -s tests`).
+
 ## Amazon sales lakehouse (DS-1)
 
 A Declarative Automation Bundle that loads Amazon Seller Central data from the Selling Partner API (SP-API) into governed Delta tables in Unity Catalog. The tables feed a future Amazon sales dashboard; the dashboard itself is a later story.
